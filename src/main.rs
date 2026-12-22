@@ -10,7 +10,7 @@
 
 use serde_json::Value;
 use std::env;
-use std::io::Read;
+use std::io::{IsTerminal, Read};
 use style::dim;
 
 mod codename;
@@ -22,8 +22,21 @@ mod update;
 mod usage;
 mod util;
 
+const HELP: &str = "\
+ccline — fast statusline for Claude Code
+
+usage:
+  ccline                 render the status line (reads JSON on stdin)
+  ccline help            show this help
+  ccline codename        toggle model codenames on/off
+  ccline codename show   list codenames and their subcommands
+  ccline update          update to the latest release
+  ccline --usage-status  show usage cache diagnostics
+  ccline --version | -V  print the version";
+
 fn main() {
     let args: Vec<String> = env::args().collect();
+    let interactive = std::io::stdin().is_terminal();
     match args.get(1).map(String::as_str) {
         Some("--refresh-usage") => usage::refresh_usage(),
         Some("--usage-status") => usage::usage_status(),
@@ -37,12 +50,19 @@ fn main() {
             }
         }
         Some("--version" | "-V") => println!("ccline {}", env!("CARGO_PKG_VERSION")),
-        // Easter egg, deliberately undocumented: toggle model codenames.
+        Some("help" | "--help" | "-h") => println!("{HELP}"),
+        // Easter egg: toggle model codenames.
         Some("codename") => {
             if let Err(e) = codename::run(&args[2..]) {
                 eprintln!("{e}");
                 std::process::exit(1);
             }
+        }
+        None if interactive => println!("{HELP}"),
+        Some(cmd) if interactive => {
+            eprintln!("ccline: unknown command: {cmd}");
+            eprintln!("run `ccline help` to see the available commands");
+            std::process::exit(1);
         }
         _ => render(),
     }
