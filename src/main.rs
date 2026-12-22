@@ -31,6 +31,7 @@ usage:
   ccline codename        toggle model codenames on/off
   ccline codename show   list codenames and their subcommands
   ccline update          update to the latest release
+  ccline --usage-status  show usage cache diagnostics
   ccline --version | -V  print the version";
 
 fn main() {
