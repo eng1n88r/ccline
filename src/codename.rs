@@ -1,6 +1,6 @@
 // Easter egg: user-defined codenames for Claude model families.
 //
-// `ccline codename` (undocumented on purpose) toggles the feature; the map
+// `ccline codename` toggles the feature; the map
 // lives in a small JSON file under the config dir and survives toggling off.
 // When enabled, the model widget shows the codename instead of the display
 // name: the current version of a family gets the family codename
